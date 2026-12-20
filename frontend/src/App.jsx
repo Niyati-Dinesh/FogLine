@@ -1,118 +1,154 @@
-import { useEffect, useState } from 'react'
-import { createTrip, evaluateRisk, getTrip } from './api/foglineApi'
-import DashboardPage from './components/DashboardPage'
-import LandingPage from './components/LandingPage'
+import { useState } from "react";
+import DashboardPage from "./components/DashboardPage";
+import LandingPage from "./components/LandingPage";
+
+const CREATE_URL = import.meta.env.VITE_CREATE_TRIP_URL;
+const GET_URL = import.meta.env.VITE_GET_TRIP_URL;
+const EVAL_URL = import.meta.env.VITE_EVALUATE_RISK_URL;
 
 export default function App() {
-  const [view, setView] = useState('landing')
-  const [activeTrip, setActiveTrip] = useState(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const [isCreating, setIsCreating] = useState(false)
-  const [isSimulating, setIsSimulating] = useState(false)
-  const [isFetchingLive, setIsFetchingLive] = useState(false)
-  const [errorMessage, setErrorMessage] = useState('')
-  const [statusMessage, setStatusMessage] = useState('')
+  const [view, setView] = useState("landing");
+  const [trip, setTrip] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [isFetchingLive, setIsFetchingLive] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
 
-  async function handleLookupTrip(tripId) {
-    setIsLoading(true)
-    setErrorMessage('')
-    setStatusMessage('')
+  async function handleLookupTrip(rawId) {
+    const id = String(rawId || "")
+      .trim()
+      .toUpperCase();
+    if (!id) return;
+    setIsLoading(true);
+    setErrorMessage("");
+    setStatusMessage("");
     try {
-      const data = await getTrip(tripId)
-      setActiveTrip(data)
-      setStatusMessage(`Loaded trip ${data.trip_id}.`)
-    } catch (error) {
-      setErrorMessage(error.message || `Unable to load trip ${tripId}.`)
+      const sep = GET_URL.includes("?") ? "&" : "?";
+      const res = await fetch(
+        `${GET_URL}${sep}trip_id=${encodeURIComponent(id)}`,
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `Trip ${id} not found`);
+      const loaded = data.trip || data;
+      setTrip(loaded);
+      setStatusMessage(`Loaded ${loaded.trip_id || id}.`);
+    } catch (err) {
+      setErrorMessage(err.message || "Could not load trip.");
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
   }
 
-  useEffect(() => {
-    handleLookupTrip('FL-9450')
-  }, [])
-
   async function handleCreateTrip(payload) {
-    setIsCreating(true)
-    setErrorMessage('')
-    setStatusMessage('')
+    setIsCreating(true);
+    setErrorMessage("");
+    setStatusMessage("");
     try {
-      const created = await createTrip(payload)
-      let evaluated = created
-      if (created?.trip_id) {
-        try {
-          evaluated = await evaluateRisk({ trip_id: created.trip_id })
-        } catch {
-          evaluated = created
+      const res = await fetch(CREATE_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not create trip");
+      let created = data.trip || data;
+
+      if (created.trip_id && created.survival_score == null) {
+        const evalRes = await fetch(EVAL_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ trip_id: created.trip_id }),
+        });
+        if (evalRes.ok) {
+          created = await evalRes.json();
         }
       }
-      setActiveTrip(evaluated)
-      setStatusMessage(`Journey ${evaluated.trip_id} created and evaluated.`)
-      return true
-    } catch (error) {
-      setErrorMessage(error.message || 'Unable to create journey.')
-      return false
+
+      setTrip(created);
+      setStatusMessage(`Created and evaluated ${created.trip_id}.`);
+      return true;
+    } catch (err) {
+      setErrorMessage(err.message || "Could not create trip.");
+      return false;
     } finally {
-      setIsCreating(false)
+      setIsCreating(false);
     }
   }
 
   async function handleSimulateShock(payload) {
-    setIsSimulating(true)
-    setErrorMessage('')
-    setStatusMessage('')
+    setIsSimulating(true);
+    setErrorMessage("");
+    setStatusMessage("");
     try {
-      const updated = await evaluateRisk(payload)
-      setActiveTrip(updated)
+      const res = await fetch(EVAL_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Simulation failed");
+      setTrip(data);
       setStatusMessage(
-        `Simulated ${payload.override_visibility_m}m visibility with +${payload.leg1_delay_min}m Leg 1 delay.`
-      )
-    } catch (error) {
-      setErrorMessage(error.message || 'Unable to run fog shock simulation.')
+        `Simulated ${data.visibility_m} m visibility for ${data.trip_id}.`,
+      );
+    } catch (err) {
+      setErrorMessage(err.message || "Simulation failed.");
     } finally {
-      setIsSimulating(false)
+      setIsSimulating(false);
     }
   }
 
   async function handleFetchLiveWeather(tripId) {
-    setIsFetchingLive(true)
-    setErrorMessage('')
-    setStatusMessage('')
+    setIsFetchingLive(true);
+    setErrorMessage("");
+    setStatusMessage("");
     try {
-      const updated = await evaluateRisk({ trip_id: tripId })
-      setActiveTrip(updated)
+      const res = await fetch(EVAL_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trip_id: tripId }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Weather sync failed");
+      setTrip(data);
       setStatusMessage(
-        `Synced live weather for ${updated.trip_id} (${updated.weather_source || 'openweather'}).`
-      )
-    } catch (error) {
-      setErrorMessage(error.message || 'Unable to fetch live weather.')
+        `Synced live weather for ${data.trip_id} (${data.weather_source || "live"}).`,
+      );
+    } catch (err) {
+      setErrorMessage(err.message || "Weather sync failed.");
     } finally {
-      setIsFetchingLive(false)
+      setIsFetchingLive(false);
     }
   }
 
-  if (view === 'landing') {
-    return (
-      <LandingPage
-        onEnterDashboard={() => {
-          setView('dashboard')
-          window.scrollTo({ top: 0, behavior: 'auto' })
-        }}
-      />
-    )
+  async function handleSendAlert(payload) {
+    setErrorMessage("");
+    const res = await fetch(EVAL_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Failed to send alert");
+    setTrip(data);
+    return data;
+  }
+
+  if (view === "landing") {
+    return <LandingPage onEnterDashboard={() => setView("dashboard")} />;
   }
 
   return (
     <DashboardPage
-      trip={activeTrip}
-      onBackToLanding={() => {
-        setView('landing')
-        window.scrollTo({ top: 0, behavior: 'auto' })
-      }}
+      trip={trip}
+      onBackToLanding={() => setView("landing")}
       onLookupTrip={handleLookupTrip}
       onCreateTrip={handleCreateTrip}
       onSimulateShock={handleSimulateShock}
       onFetchLiveWeather={handleFetchLiveWeather}
+      onSendAlert={handleSendAlert}
       isLoading={isLoading}
       isCreating={isCreating}
       isSimulating={isSimulating}
@@ -120,5 +156,5 @@ export default function App() {
       errorMessage={errorMessage}
       statusMessage={statusMessage}
     />
-  )
+  );
 }

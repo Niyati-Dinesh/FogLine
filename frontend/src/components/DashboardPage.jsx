@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Check, Copy, Plus, Search, Send } from 'lucide-react'
+import { Check, Copy, Plus, Search, Send } from 'lucide-react'
 import AtmosphericStage, { computeStormFromVisibility } from './AtmosphericStage'
 import ChristmasLights from './ChristmasLights'
 import { fogWord } from './FogScene'
@@ -97,13 +97,13 @@ export default function DashboardPage({
   errorMessage,
   statusMessage,
 }) {
-  const [lookupInput, setLookupInput] = useState(trip?.trip_id || 'FL-9450')
+  const [lookupInput, setLookupInput] = useState(trip?.trip_id || '')
   const [simVisibility, setSimVisibility] = useState(1800)
   const [simDelay, setSimDelay] = useState(12)
   const [modalOpen, setModalOpen] = useState(false)
   const [selectedPlan, setSelectedPlan] = useState(null)
   const [copied, setCopied] = useState(false)
-  const [alertEmail, setAlertEmail] = useState(trip?.family_email || '')
+  const [alertEmail, setAlertEmail] = useState('')
   const [isSendingAlert, setIsSendingAlert] = useState(false)
   const [manualAlertSent, setManualAlertSent] = useState(false)
   const [alertFeedback, setAlertFeedback] = useState('')
@@ -113,12 +113,15 @@ export default function DashboardPage({
     if (trip.trip_id) setLookupInput(trip.trip_id)
     if (typeof trip.visibility_m === 'number') setSimVisibility(clamp(trip.visibility_m, 100, 3000))
     if (typeof trip.leg1_delay_min === 'number') setSimDelay(clamp(trip.leg1_delay_min, 0, 60))
-    setAlertEmail(trip.family_email || '')
     setSelectedPlan(null)
     setCopied(false)
+  }, [trip?.trip_id, trip?.visibility_m, trip?.leg1_delay_min])
+
+  useEffect(() => {
+    setAlertEmail('')
     setManualAlertSent(false)
     setAlertFeedback('')
-  }, [trip?.trip_id, trip?.updated_at, trip?.visibility_m, trip?.leg1_delay_min, trip?.family_email])
+  }, [trip?.trip_id])
 
   const busy = isSimulating || isFetchingLive
   const storm = computeStormFromVisibility(simVisibility)
@@ -223,7 +226,6 @@ export default function DashboardPage({
 
   const visColor = simVisibility <= 600 ? COLORS.bad : simVisibility <= 1200 ? COLORS.warn : '#ffffff'
   const message = errorMessage || statusMessage
-  const isAlertSent = Boolean(trip?.alert_sent || manualAlertSent)
 
   return (
     <div className="relative min-h-screen text-white">
@@ -231,20 +233,32 @@ export default function DashboardPage({
       <ChristmasLights />
 
       <header className="bar sticky top-0 z-30">
-        <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3 px-5 pb-3 pt-9 sm:px-8">
-          <div className="flex items-center gap-4">
-            <button type="button" onClick={onBackToLanding} aria-label="Back to landing page" className="btn btn-ghost !min-h-[36px] !w-9 !px-0">
-              <ArrowLeft size={16} aria-hidden="true" />
-            </button>
-            <span className="script text-[2.3rem] leading-none">FogLine</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="mx-auto flex max-w-[1240px] items-center justify-between px-6 pb-3 pt-9 sm:px-10">
+          <button
+            type="button"
+            onClick={onBackToLanding}
+            className="script text-[2.3rem] leading-none text-white"
+          >
+            FogLine
+          </button>
+          <div className="flex items-center gap-2">
             <form onSubmit={submitLookup} role="search" className="relative">
               <label htmlFor="trip-lookup" className="sr-only">Trip ID</label>
-              <input id="trip-lookup" type="search" value={lookupInput} onChange={(e) => setLookupInput(e.target.value)} placeholder="Trip ID" autoCorrect="off" autoCapitalize="characters" spellCheck={false} className="field num !min-h-[38px] !w-36 !rounded-full !pl-9 !text-sm" />
+              <input
+                id="trip-lookup"
+                type="search"
+                value={lookupInput}
+                onChange={(e) => setLookupInput(e.target.value)}
+                placeholder="Trip ID"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                className="field num !min-h-[38px] !w-36 !rounded-full !pl-9 !text-sm"
+              />
               <Search size={15} className="t-muted pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
             </form>
-            <button type="button" onClick={() => setModalOpen(true)} className="btn btn-primary !min-h-[38px]">
+            <button type="button" onClick={() => setModalOpen(true)} className="btn btn-primary">
               <Plus size={16} aria-hidden="true" />
               New journey
             </button>
@@ -252,7 +266,7 @@ export default function DashboardPage({
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-[1100px] px-5 pb-24 pt-6 sm:px-8">
+      <main className="relative z-10 mx-auto max-w-[1240px] px-6 pb-24 pt-6 sm:px-10">
         {message && (
           <p role={errorMessage ? 'alert' : 'status'} aria-live="polite" className="flex items-center gap-2 text-sm" style={{ color: errorMessage ? COLORS.bad : 'var(--muted)' }}>
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: errorMessage ? COLORS.bad : COLORS.ok }} aria-hidden="true" />
@@ -263,7 +277,7 @@ export default function DashboardPage({
         {trip ? (
           <>
             <section aria-label="Verdict" className="grid gap-12 pb-6 pt-12 lg:grid-cols-12">
-              <div className="lg:col-span-8">
+              <div className="lg:col-span-7">
                 <p className="t-muted text-sm">{trip.trip_id} · {trip.origin} → {trip.junction} → {trip.destination}</p>
                 <p className="mt-6 flex items-center gap-2 text-sm font-medium" style={{ color }}>
                   <span className="h-2 w-2 rounded-full" style={{ background: color }} aria-hidden="true" />
@@ -274,27 +288,104 @@ export default function DashboardPage({
 
                 <div className="mt-10 flex items-end gap-6">
                   <p className="display num text-[4.2rem] leading-[0.85]" style={{ color }}>{score}<span className="text-2xl">%</span></p>
-                  <div className="min-w-[8rem] flex-1 pb-1">
+                  <div className="min-w-[8rem] max-w-xs flex-1 pb-1">
                     <p className="t-muted text-sm">chance of making the connection</p>
                     <div className="mt-2 h-[3px] w-full rounded-full bg-white/20">
                       <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${score}%`, background: color }} />
                     </div>
                   </div>
                 </div>
+
+                <dl className="num mt-10 grid grid-cols-3 gap-6 border-t pt-5 hair">
+                  <div>
+                    <dt className="t-muted text-xs">Fog right now</dt>
+                    <dd className="display mt-1 text-[1.8rem] leading-none">{trip.visibility_m} m</dd>
+                  </div>
+                  <div>
+                    <dt className="t-muted text-xs">First train late</dt>
+                    <dd className="display mt-1 text-[1.8rem] leading-none">{delay} min</dd>
+                  </div>
+                  <div>
+                    <dt className="t-muted text-xs">Time to spare</dt>
+                    <dd className="display mt-1 text-[1.8rem] leading-none" style={{ color: buffer < 0 ? COLORS.bad : buffer < 15 ? COLORS.warn : COLORS.ok }}>
+                      {buffer > 0 ? '+' : ''}{buffer} min
+                    </dd>
+                  </div>
+                </dl>
               </div>
 
-              <dl className="num self-end border-y hair lg:col-span-4 [&>div]:border-[var(--line)] [&>div+div]:border-t">
-                {[
-                  ['Fog right now', `${trip.visibility_m} m`, null],
-                  ['First train late', `${delay} min`, null],
-                  ['Time to spare', `${buffer > 0 ? '+' : ''}${buffer} min`, buffer < 0 ? COLORS.bad : buffer < 15 ? COLORS.warn : COLORS.ok],
-                ].map(([label, value, c]) => (
-                  <div key={label} className="flex items-baseline justify-between gap-4 py-4">
-                    <dt className="t-muted text-sm">{label}</dt>
-                    <dd className="display text-[1.9rem] leading-none" style={c ? { color: c } : undefined}>{value}</dd>
+              <div className="self-end border-t pt-5 hair lg:col-span-4 lg:col-start-9">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="t-muted text-sm">Test the morning weather</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {SCENARIOS.map((s) => (
+                      <button
+                        key={s.label}
+                        type="button"
+                        className="chip !px-2.5 !py-1 !text-xs"
+                        aria-pressed={simVisibility === s.vis && simDelay === s.delay}
+                        onClick={() => {
+                          setSimVisibility(s.vis)
+                          setSimDelay(s.delay)
+                        }}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
                   </div>
-                ))}
-              </dl>
+                </div>
+
+                <form onSubmit={submitSim} className="mt-6 space-y-5">
+                  <div>
+                    <div className="flex items-baseline justify-between">
+                      <label htmlFor="sim-vis" className="t-muted text-sm">How far you can see</label>
+                      <span className="display num text-[1.7rem] leading-none" style={{ color: visColor }}>{simVisibility} m</span>
+                    </div>
+                    <input
+                      id="sim-vis"
+                      type="range"
+                      min={100}
+                      max={3000}
+                      step={50}
+                      value={simVisibility}
+                      aria-valuetext={`${simVisibility} meters`}
+                      onChange={(e) => setSimVisibility(Number(e.target.value))}
+                      className="slider mt-2"
+                      style={{ '--p': `${((simVisibility - 100) / 2900) * 100}%`, '--c': visColor }}
+                    />
+                    <div className="t-muted flex justify-between text-xs"><span>Dense fog</span><span>Clear</span></div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-baseline justify-between">
+                      <label htmlFor="sim-delay" className="t-muted text-sm">How late your first train is</label>
+                      <span className="display num text-[1.7rem] leading-none" style={{ color: simDelay >= 30 ? COLORS.bad : '#ffffff' }}>{simDelay} min</span>
+                    </div>
+                    <input
+                      id="sim-delay"
+                      type="range"
+                      min={0}
+                      max={60}
+                      step={1}
+                      value={simDelay}
+                      aria-valuetext={`${simDelay} minutes`}
+                      onChange={(e) => setSimDelay(Number(e.target.value))}
+                      className="slider mt-2"
+                      style={{ '--p': `${(simDelay / 60) * 100}%`, '--c': simDelay >= 30 ? COLORS.bad : '#ffffff' }}
+                    />
+                    <div className="t-muted flex justify-between text-xs"><span>On time</span><span>1 hour late</span></div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2.5 pt-1">
+                    <button type="submit" disabled={!trip.trip_id || busy} className="btn btn-primary">
+                      {isSimulating ? 'Working it out…' : 'See what happens'}
+                    </button>
+                    <button type="button" disabled={!trip.trip_id || busy} onClick={() => onFetchLiveWeather(trip.trip_id)} className="btn btn-ghost">
+                      {isFetchingLive ? 'Checking…' : 'Use today\u2019s real weather'}
+                    </button>
+                  </div>
+                </form>
+              </div>
             </section>
 
             <Section title="What&rsquo;s happening on your trip" hint="The three parts of your journey, in order.">
@@ -347,7 +438,8 @@ export default function DashboardPage({
                       return (
                         <li
                           key={`${code}-${plan.service_id || idx}`}
-                          className={`num grid items-center gap-x-4 gap-y-3 border-t py-5 pl-4 hair ${PLAN_COLS}`}
+                          onClick={() => setSelectedPlan(code)}
+                          className={`num grid cursor-pointer items-center gap-x-4 gap-y-3 border-t py-5 pl-4 hair ${PLAN_COLS}`}
                           style={isBest ? { boxShadow: `inset 2px 0 0 ${COLORS.ok}` } : undefined}
                         >
                           <div>
@@ -359,7 +451,15 @@ export default function DashboardPage({
                           <p><span className="t-muted text-xs md:hidden">Works </span>{plan.reliability_score}%</p>
                           <p><span className="t-muted text-xs md:hidden">Changes </span>{plan.transfers === 0 ? 'None' : plan.transfers}</p>
                           <p><span className="t-muted text-xs md:hidden">Fare </span>{plan.fare_delta != null ? `+₹${plan.fare_delta}` : '—'}</p>
-                          <button type="button" aria-pressed={selected} onClick={() => setSelectedPlan(code)} className={`btn !min-h-[36px] !px-4 ${selected ? 'btn-ink' : 'btn-ghost'}`}>
+                          <button
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setSelectedPlan(code)
+                            }}
+                            className={`btn !min-h-[36px] !px-4 ${selected ? 'btn-ink' : 'btn-ghost'}`}
+                          >
                             {selected ? (<><Check size={15} aria-hidden="true" />Chosen</>) : 'Choose'}
                           </button>
                         </li>
@@ -387,26 +487,34 @@ export default function DashboardPage({
                   )}
                   <p className="display border-l-2 pl-5 text-[clamp(1.4rem,2.2vw,1.8rem)] leading-snug hair">{familyNote}</p>
                 </div>
-                <form onSubmit={handleSendAlert} className="space-y-3 lg:col-span-5">
+
+                <form onSubmit={handleSendAlert} autoComplete="off" className="space-y-3 lg:col-span-5">
                   <div>
-                    <label htmlFor="family-alert-email" className="t-muted block text-xs">Recipient email (SNS topic subscriber)</label>
+                    <label htmlFor="family-alert-email" className="t-muted block text-xs">Recipient email (optional)</label>
                     <input
                       id="family-alert-email"
+                      name="sns_recipient_contact"
                       type="email"
+                      autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
                       value={alertEmail}
                       onChange={(e) => setAlertEmail(e.target.value)}
                       placeholder="family@example.com"
                       className="field mt-1.5 w-full !text-sm"
                     />
                   </div>
+
                   <p className="t-muted text-xs">
-                    {alertFeedback || (isAlertSent ? 'An alert has been sent via SNS.' : 'No alert sent yet.')}
+                    {alertFeedback || (manualAlertSent ? 'An alert has been sent via SNS.' : 'Send an instant update via Amazon SNS or copy the message.')}
                   </p>
+
                   <div className="flex flex-wrap gap-2.5 pt-1">
                     <button type="submit" disabled={isSendingAlert} className="btn btn-primary">
                       {isSendingAlert ? (
                         'Sending…'
-                      ) : isAlertSent ? (
+                      ) : manualAlertSent ? (
                         <><Check size={16} aria-hidden="true" />Alert sent</>
                       ) : (
                         <><Send size={16} aria-hidden="true" />Send alert</>
@@ -418,43 +526,6 @@ export default function DashboardPage({
                   </div>
                 </form>
               </div>
-            </Section>
-
-            <Section title="Try a different morning" hint="Pick a scenario or drag the sliders. The sky behind the page changes with the fog.">
-              <div className="flex flex-wrap gap-2">
-                {SCENARIOS.map((s) => (
-                  <button key={s.label} type="button" className="chip" aria-pressed={simVisibility === s.vis && simDelay === s.delay} onClick={() => { setSimVisibility(s.vis); setSimDelay(s.delay) }}>
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-
-              <form onSubmit={submitSim} className="mt-9 grid gap-10 md:grid-cols-2">
-                <div>
-                  <div className="flex items-baseline justify-between">
-                    <label htmlFor="sim-vis" className="t-muted text-sm">How far you can see</label>
-                    <span className="display num text-[1.9rem] leading-none" style={{ color: visColor }}>{simVisibility} m</span>
-                  </div>
-                  <input id="sim-vis" type="range" min={100} max={3000} step={50} value={simVisibility} aria-valuetext={`${simVisibility} meters`} onChange={(e) => setSimVisibility(Number(e.target.value))} className="slider mt-2" style={{ '--p': `${((simVisibility - 100) / 2900) * 100}%`, '--c': visColor }} />
-                  <div className="t-muted flex justify-between text-xs"><span>Dense fog</span><span>Clear</span></div>
-                </div>
-                <div>
-                  <div className="flex items-baseline justify-between">
-                    <label htmlFor="sim-delay" className="t-muted text-sm">How late your first train is</label>
-                    <span className="display num text-[1.9rem] leading-none" style={{ color: simDelay >= 30 ? COLORS.bad : '#ffffff' }}>{simDelay} min</span>
-                  </div>
-                  <input id="sim-delay" type="range" min={0} max={60} step={1} value={simDelay} aria-valuetext={`${simDelay} minutes`} onChange={(e) => setSimDelay(Number(e.target.value))} className="slider mt-2" style={{ '--p': `${(simDelay / 60) * 100}%`, '--c': simDelay >= 30 ? COLORS.bad : '#ffffff' }} />
-                  <div className="t-muted flex justify-between text-xs"><span>On time</span><span>1 hour late</span></div>
-                </div>
-                <div className="flex flex-wrap gap-3 md:col-span-2">
-                  <button type="submit" disabled={!trip.trip_id || busy} className="btn btn-primary">
-                    {isSimulating ? 'Working it out…' : 'See what happens'}
-                  </button>
-                  <button type="button" disabled={!trip.trip_id || busy} onClick={() => onFetchLiveWeather(trip.trip_id)} className="btn btn-ghost">
-                    {isFetchingLive ? 'Checking…' : 'Use today\u2019s real weather'}
-                  </button>
-                </div>
-              </form>
             </Section>
 
             <footer className="t-muted mt-20 flex items-center justify-between border-t pt-6 text-xs hair">

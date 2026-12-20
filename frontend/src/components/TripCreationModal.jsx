@@ -78,7 +78,7 @@ export default function TripCreationModal({ isOpen, onClose, onSubmitTrip, isSub
     })
   }
 
-  const textProps = { type: 'text', required: true, autoCorrect: 'off', autoCapitalize: 'words', spellCheck: false, className: 'field' }
+  const textProps = { type: 'text', required: true, autoComplete: 'off', autoCorrect: 'off', autoCapitalize: 'words', spellCheck: false, className: 'field' }
 
   return (
     <div
@@ -115,7 +115,7 @@ export default function TripCreationModal({ isOpen, onClose, onSubmitTrip, isSub
           ))}
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+        <form onSubmit={handleSubmit} autoComplete="off" className="mt-6 space-y-5">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="flex flex-col gap-1.5">
               <label htmlFor={ids.origin} className="text-sm t-muted">From</label>
@@ -157,9 +157,9 @@ export default function TripCreationModal({ isOpen, onClose, onSubmitTrip, isSub
             <label htmlFor={ids.email} className="text-sm t-muted">Family email, optional</label>
             <input
               id={ids.email}
-              name="family_email"
+              name="recipient_contact_optional"
               type="email"
-              autoComplete="email"
+              autoComplete="off"
               autoCorrect="off"
               autoCapitalize="none"
               spellCheck={false}
