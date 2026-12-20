@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Outfit:wght@200;300;400&family=Pinyon+Script&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Outfit:wght@200;300;400&family=Pinyon+Script&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap");
 @tailwind base;
 @tailwind components;
@@ -26,19 +26,24 @@ body {
   background: var(--paper);
   color: var(--ink);
   text-shadow: 0 1px 24px rgba(8, 12, 26, 0.35);
-  font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family:
+    "Geist",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 .display {
-  font-family: 'Manrope', sans-serif;
+  font-family: "Manrope", sans-serif;
   font-weight: 300;
   letter-spacing: -0.025em;
 }
 
 .script {
-  font-family: 'Pinyon Script', 'Snell Roundhand', cursive;
+  font-family: "Pinyon Script", "Snell Roundhand", cursive;
   font-weight: 400;
 }
 
@@ -46,11 +51,21 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.t-muted { color: var(--muted); }
-.t-brick { color: var(--brick); }
-.hair { border-color: var(--line); }
-.bg-paper { background: transparent; }
-.bg-paper2 { background: var(--paper-2); }
+.t-muted {
+  color: var(--muted);
+}
+.t-brick {
+  color: var(--brick);
+}
+.hair {
+  border-color: var(--line);
+}
+.bg-paper {
+  background: transparent;
+}
+.bg-paper2 {
+  background: var(--paper-2);
+}
 
 .card {
   background: var(--paper-2);
@@ -90,7 +105,11 @@ body {
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s, border-color 0.2s, opacity 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    opacity 0.2s;
 }
 
 .btn:disabled {
@@ -182,14 +201,17 @@ a:focus-visible {
   background: rgba(255, 255, 255, 0.07);
   border: 1.5px solid rgba(255, 255, 255, 0.22);
   cursor: pointer;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
 }
 
 .chip:hover {
   border-color: rgba(255, 255, 255, 0.5);
 }
 
-.chip[aria-pressed='true'] {
+.chip[aria-pressed="true"] {
   background: #ffffff;
   border-color: #ffffff;
   color: #0b1422;
@@ -211,7 +233,11 @@ a:focus-visible {
 .slider::-webkit-slider-runnable-track {
   height: 3px;
   border-radius: 999px;
-  background: linear-gradient(to right, var(--c) var(--p), rgba(255, 255, 255, 0.25) var(--p));
+  background: linear-gradient(
+    to right,
+    var(--c) var(--p),
+    rgba(255, 255, 255, 0.25) var(--p)
+  );
 }
 
 .slider::-webkit-slider-thumb {
@@ -249,8 +275,13 @@ a:focus-visible {
 
 /* Christmas lights: opacity only, so scrolling stays smooth */
 @keyframes xmasGlow {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 .xmas-bulb {
@@ -263,6 +294,212 @@ a:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .xmas-bulb { animation: none; opacity: 0.9; }
+  html {
+    scroll-behavior: auto;
+  }
+  .xmas-bulb {
+    animation: none;
+    opacity: 0.9;
+  }
+}
+/* FogLine • winter railway */
+:root {
+  --paper: #08121f;
+  --line: #ffffff24;
+  --muted: #bacbdd;
+}
+.winter {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, #051120ca, transparent 78%),
+    linear-gradient(transparent 62%, var(--paper)),
+    url("./train.webp") 64% 55% / cover;
+}
+.winter::before,
+.winter::after {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 43% 12% at 55% 60%, #cdeaff55, transparent),
+    radial-gradient(ellipse 33% 10% at 78% 45%, #e3f7ff50, transparent);
+  animation: drift 13s ease-in-out infinite alternate;
+  opacity: var(--fog);
+  transition: opacity 1s;
+}
+.winter::after {
+  animation-duration: 21s;
+  animation-direction: alternate-reverse;
+  top: 20%;
+}
+.winter article {
+  padding: clamp(65px, 10vh, 120px) 0 125px;
+}
+.winter article > * {
+  animation: rise 0.9s both;
+}
+.winter article h1 {
+  font:
+    500 clamp(60px, 6.9vw, 106px)/0.99 Arial,
+    sans-serif;
+  letter-spacing: -0.076em;
+  margin: 22px 0;
+  animation-delay: 0.12s;
+}
+.winter em {
+  font-family: Georgia, serif;
+  color: #c6eaff;
+  letter-spacing: -0.06em;
+}
+.winter article p {
+  animation-delay: 0.24s;
+}
+.winter article div:last-child {
+  animation-delay: 0.36s;
+}
+.winter article .btn {
+  min-height: 50px;
+}
+.btn-primary,
+.btn-ink {
+  background: #c2ebff;
+  color: #071728;
+}
+.btn-primary:hover,
+.btn-ink:hover {
+  background: white;
+  color: #071728;
+}
+.btn-ghost {
+  background: #ffffff08;
+  border: 1px solid var(--line);
+}
+.btn,
+.chip {
+  transition:
+    background 0.25s,
+    transform 0.25s;
+}
+.btn:hover,
+.chip:hover {
+  transform: translateY(-2px);
+}
+main > section,
+.modal-panel {
+  background: linear-gradient(130deg, #15283bfa, #0c1929fa);
+  padding: clamp(18px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 22px;
+}
+main > section {
+  margin-top: 20px;
+}
+main > section:first-of-type {
+  animation: rise 0.8s both;
+}
+.display {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.ring-score {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 92px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #112233 88%, transparent 90%),
+    conic-gradient(var(--tone) var(--pct), #ffffff19 0);
+  font-size: 28px;
+}
+.railway {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin: 24px 0 10px;
+}
+.railway:before,
+.railway:after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  height: 2px;
+  background: #578099;
+  width: 100%;
+}
+.railway:after {
+  width: 7px;
+  height: 7px;
+  top: 4px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 13px 4px #85daff;
+  animation: travel 6s linear infinite;
+}
+.railway i {
+  position: relative;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  background: #122639;
+  border: 2px solid #ace6ff;
+  border-radius: 50%;
+}
+@keyframes travel {
+  from {
+    left: 0;
+  }
+  to {
+    left: 99%;
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-18%);
+  }
+  to {
+    transform: translateX(15%);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+    filter: blur(6px);
+  }
+}
+@media (max-width: 760px) {
+  .winter {
+    background-position: 70% center;
+  }
+  .winter article h1 {
+    font-size: clamp(48px, 11.7vw, 76px);
+  }
+  .winter article p {
+    font-size: 16px;
+    max-width: 320px;
+    text-shadow: 0 1px 6px #021225;
+  }
+  .btn {
+    padding: 0 14px;
+  }
+  .ring-score {
+    width: 76px;
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
